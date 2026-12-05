@@ -1,0 +1,142 @@
+{
+  "name": "crypthy",
+  "version": "0.6.1",
+  "private": true,
+  "author": {
+    "name": "Ruderud",
+    "email": "Ruderud@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "description": "Coin mining hub + PC manager for Windows/NVIDIA: miner recommendations with repo links, GPU dashboard, fan/temperature safety stop, power limits, mining and profit tracking",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ruderud/crypthy.git"
+  },
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && node scripts/copy-static.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "vitest run",
+    "check:readme": "node scripts/check-readmes.mjs",
+    "start": "npm run build && electron .",
+    "start:mock": "npm run build && CRYPTHY_MOCK=1 electron .",
+    "icons": "node scripts/make-icons.mjs",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never && node scripts/checksums.mjs",
+    "dist:linux": "npm run build && electron-builder --linux --x64 --publish never && node scripts/checksums.mjs",
+    "pack:headless": "node scripts/pack-headless.mjs"
+  },
+  "build": {
+    "appId": "io.github.ruderud.crypthy",
+    "productName": "Crypthy",
+    "artifactName": "Crypthy-${version}-win-${arch}.${ext}",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Ruderud",
+        "repo": "crypthy",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.png",
+      "signExecutable": false,
+      "verifyUpdateCodeSignature": false,
+      "extraResources": [
+        {
+          "from": "resources/ps",
+          "to": "ps",
+          "filter": [
+            "*.ps1"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Crypthy-${version}-setup-${arch}.${ext}",
+      "license": "LICENSE",
+      "include": "resources/nsis/installer.nsh"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "icon": "resources/icon.png",
+      "executableName": "crypthy",
+      "synopsis": "Coin mining hub and PC manager",
+      "artifactName": "Crypthy-${version}-linux-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "resources/linux",
+          "to": "linux",
+          "filter": [
+            "*.sh",
+            "*.py"
+          ]
+        }
+      ],
+      "syncDesktopName": true
+    },
+    "deb": {
+      "artifactName": "Crypthy-${version}-linux-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "6.8.10"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.1",
+    "electron": "44.5.1",
+    "electron-builder": "26.15.3",
+    "lightweight-charts": "5.2.1",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  },
+  "homepage": "https://github.com/Ruderud/crypthy",
+  "desktopName": "crypthy.desktop"
+}
